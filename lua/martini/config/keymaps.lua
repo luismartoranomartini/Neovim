@@ -192,3 +192,10 @@ vim.keymap.set("n", "<A-j>", "<cmd>m .+1<cr>==", { desc = "Mover linha para baix
 vim.keymap.set("n", "<A-k>", "<cmd>m .-2<cr>==", { desc = "Mover linha para cima" })
 vim.keymap.set("v", "<A-j>", ":m '>+1<cr>gv=gv", { desc = "Mover seleção para baixo" })
 vim.keymap.set("v", "<A-k>", ":m '<-2<cr>gv=gv", { desc = "Mover seleção para cima" })
+
+-- Duplicar linha(s) para baixo/cima com Alt+Shift+j / Alt+Shift+k (como Shift+Alt+↓/↑ no VS Code)
+-- Modo normal: linha atual (o cursor vai para a cópia). Modo visual: seleção (continua selecionada).
+vim.keymap.set("n", "<A-J>", "<cmd>t.<cr>", { desc = "Duplicar linha para baixo" })
+vim.keymap.set("n", "<A-K>", "<cmd>t.-1<cr>", { desc = "Duplicar linha para cima" })
+vim.keymap.set("v", "<A-J>", ":t'><cr>gv", { desc = "Duplicar seleção para baixo" })
+vim.keymap.set("v", "<A-K>", ":t'<-1<cr>gv", { desc = "Duplicar seleção para cima" })

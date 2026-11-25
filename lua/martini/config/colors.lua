@@ -151,3 +151,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
     vim.defer_fn(aplicar_highlights, 300)
   end,
 })
+
+-- Paleta por cima de tudo (precisa vir depois dos autocmds acima)
+require("martini.config.paleta")
