@@ -10,11 +10,12 @@ local c = {
   st = "#34febb", -- strings: verde-menta claro (duo-1), em itálico
   cm = "#7088a3", -- comentários: cinza-azulado (uno-4 clareado)
   vr = "#d6e9ff", -- variáveis: azul quase branco (uno-1), em itálico
-  es = "#34febb", -- escapes (\n) e verbos do printf: verde-menta, em negrito
+  es = "#b8c4d0", -- escapes (\n, \t): cinza-prata, em negrito
+  ev = "#74d3e0", -- verbos do printf (%d, %s, %v): ciano suave, em negrito
   emb = "#769dca", -- campo embutido de struct (Casa dentro de Dono), em itálico
 }
 
--- Lista de pares {cor, grupos}: cores repetidas (ty, vd e es) não podem ser chaves de tabela.
+-- Lista de pares {cor, grupos}: cores repetidas (ty, vd e st) não podem ser chaves de tabela.
 local grupos = {
   { c.kw, { "Keyword", "Statement", "Conditional", "Repeat", "Exception", "Operator", "PreProc", "@keyword", "@keyword.function", "@keyword.return", "@keyword.conditional", "@keyword.repeat", "@keyword.import", "@keyword.operator", "@keyword.type", "@keyword.modifier", "@keyword.exception", "@operator" } },
   { c.fn, { "Function", "@function", "@function.call", "@function.method", "@function.method.call", "@function.builtin", "@lsp.type.function", "@lsp.type.method" } },
@@ -22,7 +23,8 @@ local grupos = {
   { c.vd, { "Number", "Float", "Boolean", "Constant", "Character", "@number", "@number.float", "@boolean", "@constant", "@constant.builtin" } },
   { c.cm, { "Comment", "@comment" } },
   { c.vr, { "Identifier", "@variable", "@variable.parameter", "@variable.member", "@property" } },
-  { c.es, { "@string.escape", "PrintfVerb", "Special" } },
+  { c.es, { "@string.escape", "Special" } },
+  { c.ev, { "PrintfVerb" } },
 }
 
 local function aplicar()
