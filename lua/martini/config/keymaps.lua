@@ -146,8 +146,32 @@ vim.keymap.set("n", "<leader>du", function()
 end, { desc = "Debug: interface visual" })
 
 -- ── Code runner ───────────────────────────────────────────
-vim.keymap.set("n", "<leader>r", ":RunCode<CR>", { desc = "Executar arquivo atual" })
+-- (29/11/2026) :RunFile em vez de :RunCode. O :RunCode olha primeiro se o
+-- arquivo pertence a um "projeto" e o code_runner detecta projeto subindo
+-- pastas atrás de go.mod/Cargo.toml/pom.xml/package.json (root_markers): num
+-- exercício de Go dentro de uma pasta com go.mod acima, ele rodava na pasta
+-- do go.mod ("no Go files"). :RunFile usa só a tabela de filetypes, que roda
+-- na pasta do arquivo (plugins/runner.lua). Projeto inteiro: <leader>rp.
+vim.keymap.set("n", "<leader>r", ":RunFile<CR>", { desc = "Executar arquivo atual" })
 vim.keymap.set("n", "<leader>rp", ":RunProject<CR>", { desc = "Executar projeto" })
+-- <leader>rc : fecha o terminal da execução. Não usa :RunClose porque ele só
+-- acha o terminal pelo nome que o próprio plugin deu, e o buffer da execução
+-- aparece como term://.../go. Fecha (e mata o processo de) todo terminal da aba
+-- atual que NÃO seja o shell do <leader>t, ou seja, execuções do runner e dos
+-- testes (<leader>gt/ga/gr).
+vim.keymap.set("n", "<leader>rc", function()
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    local buf = vim.api.nvim_win_get_buf(win)
+    if vim.bo[buf].buftype == "terminal" then
+      local nome = vim.api.nvim_buf_get_name(buf)
+      local eh_shell = nome:sub(-#vim.o.shell - 1) == ":" .. vim.o.shell
+      if not eh_shell then
+        pcall(vim.api.nvim_win_close, win, true)
+        pcall(vim.api.nvim_buf_delete, buf, { force = true })
+      end
+    end
+  end
+end, { desc = "Fechar terminal do runner" })
 
 -- ── Git (Neogit) ──────────────────────────────────────────
 -- Interface completa (status/stage/commit/push/pull) — ver

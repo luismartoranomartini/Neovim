@@ -181,6 +181,13 @@ do
   local caminho = vim.fn.exepath("jdtls")
   if caminho ~= "" then
     local marcadores = { "pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle", ".git" }
+    -- (29/11/2026) java-debug-adapter (Mason) entra no jdtls como bundle;
+    -- sem o jar a lista fica vazia e só o debug de Java some.
+    local bundles = vim.fn.glob(
+      vim.fn.stdpath("data") .. "/mason/packages/java-debug-adapter/extension/server/com.microsoft.java.debug.plugin-*.jar",
+      true,
+      true
+    )
     vim.lsp.config["jdtls"] = {
       cmd = function(dispatchers, config)
         local raiz = config.root_dir or vim.fn.getcwd()
@@ -188,6 +195,7 @@ do
         return vim.lsp.rpc.start({ caminho, "-data", dados }, dispatchers, { env = { JAVA_HOME = "/usr/lib/jvm/java-25-openjdk" } })
       end,
       filetypes = { "java" },
+      init_options = { bundles = bundles },
       root_dir = function(bufnr, on_dir)
         on_dir(vim.fs.root(bufnr, marcadores) or vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)))
       end,
@@ -221,6 +229,34 @@ do
     vim.lsp.enable("clangd")
   else
     vim.notify("LSP não encontrado: clangd", vim.log.levels.WARN)
+  end
+end
+
+-- csharp-ls (29/11/2026): LSP de C#. Instalar: dotnet tool install --global
+-- csharp-ls (fica em ~/.dotnet/tools, que precisa estar no PATH). Ele procura o
+-- .sln/.slnx/.csproj a partir do diretório em que é iniciado, por isso o cwd é
+-- a raiz do projeto. Sem .sln/.csproj (arquivo solto) o servidor não inicia.
+do
+  local caminho = vim.fn.exepath("csharp-ls")
+  if caminho ~= "" then
+    vim.lsp.config["csharp_ls"] = {
+      cmd = function(dispatchers, config)
+        return vim.lsp.rpc.start({ caminho }, dispatchers, { cwd = config.cmd_cwd or config.root_dir })
+      end,
+      filetypes = { "cs" },
+      root_dir = function(bufnr, on_dir)
+        local raiz = vim.fs.root(bufnr, function(nome)
+          return nome:match("%.slnx?$") ~= nil or nome:match("%.csproj$") ~= nil
+        end)
+        if raiz then
+          on_dir(raiz)
+        end
+      end,
+      init_options = { AutomaticWorkspaceInit = true },
+    }
+    vim.lsp.enable("csharp_ls")
+  else
+    vim.notify("LSP não encontrado: csharp-ls (dotnet tool install --global csharp-ls)", vim.log.levels.WARN)
   end
 end
 

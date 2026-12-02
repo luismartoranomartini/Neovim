@@ -30,6 +30,7 @@ safe_require("conform", function(conform)
       python = { "ruff_organize_imports", "ruff_format" },
       java = { "google-java-format" },
       rust = { "rustfmt" },
+      cs = { "csharpier" },
       c = { "clang-format" },
       cpp = { "clang-format" },
     },

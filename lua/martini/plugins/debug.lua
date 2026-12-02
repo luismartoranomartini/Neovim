@@ -50,6 +50,9 @@ local function setup()
   require("martini.languages.go").setup_debug()
   require("martini.languages.python").setup_debug()
   require("martini.languages.rust").setup_debug()
+  require("martini.languages.csharp").setup_debug()
+  require("martini.languages.java").setup_debug()
+  require("martini.languages.javascript").setup_debug()
 
   -- C/C++: codelldb (binário único — instalado via AUR:
   -- yay -S codelldb-bin — NÃO é um plugin Lua, então não entra no

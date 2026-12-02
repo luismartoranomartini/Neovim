@@ -179,6 +179,33 @@ M.runner_filetypes = {
 }
 
 -- =========================================================
+-- <leader>r em arquivo Go (29/11/2026): NÃO passa pelo code_runner.
+-- O :RunCode tenta primeiro um "contexto de projeto" e só cai no
+-- runner do filetype se não houver um; com um go.mod na raiz, o
+-- go run . estava rodando na raiz do módulo (erro "no Go files in
+-- .../aprofundamento") em vez de na pasta do main.go. Aqui o
+-- comando sempre roda na pasta do arquivo do buffer atual, num
+-- terminal novo. Mapeamento local ao buffer: vence o global de
+-- config/keymaps.lua só em arquivos Go; <leader>rp continua igual.
+-- =========================================================
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("martini_go_run", { clear = true }),
+  pattern = "go",
+  callback = function(args)
+    vim.keymap.set("n", "<leader>r", function()
+      local arquivo = vim.api.nvim_buf_get_name(args.buf)
+      if arquivo == "" then
+        vim.notify("Salve o arquivo antes de executar", vim.log.levels.WARN)
+        return
+      end
+      vim.cmd("update")
+      vim.cmd("botright new | resize 12")
+      vim.fn.jobstart({ "go", "run", "." }, { term = true, cwd = vim.fs.dirname(arquivo) })
+    end, { buffer = args.buf, desc = "Go: executar o pacote da pasta do arquivo atual" })
+  end,
+})
+
+-- =========================================================
 -- Testes: atalhos sob o prefixo <leader>g (reservado pra Go).
 -- =========================================================
 

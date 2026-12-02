@@ -33,7 +33,7 @@ local function aplicar()
     for _, g in ipairs(lista) do
       vim.api.nvim_set_hl(0, g, {
         fg = cor,
-        italic = (cor == c.vr),
+        italic = (cor == c.vr or cor == c.ty),
         bold = (g == "@string.escape" or g == "PrintfVerb"),
       })
     end

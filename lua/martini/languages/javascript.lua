@@ -15,6 +15,10 @@
 -- ATENÇÃO: --test-name-pattern exige Node >= 18.11 (confira: node -v).
 -- Se o curso usar Jest/Vitest (npm test), <leader>ja já cobre: usa
 -- `npm test` quando existe package.json com script "test".
+-- Debug (29/11/2026): js-debug-adapter (o mesmo do VS Code), via Mason:
+--   :MasonInstall js-debug-adapter
+-- M.setup_debug() é chamado por plugins/debug.lua. Cobre JavaScript
+-- (node); TypeScript fica de fora por ora.
 -- =========================================================
 
 local M = {}
@@ -121,5 +125,42 @@ vim.api.nvim_create_autocmd("FileType", {
     mapear(args.buf)
   end,
 })
+
+-- =========================================================
+-- Debug (29/11/2026): adaptador "pwa-node" do js-debug-adapter. O
+-- servidor DAP é o dapDebugServer.js dentro do pacote do Mason; host
+-- 127.0.0.1 explícito (sem isso o nvim-dap pode falhar ao conectar).
+-- A configuração roda o arquivo atual com node.
+-- =========================================================
+function M.setup_debug()
+  local safe_require = require("martini.utils.safe_require")
+  safe_require("dap", function(dap)
+    local servidor = vim.fn.stdpath("data") .. "/mason/packages/js-debug-adapter/js-debug/src/dapDebugServer.js"
+    if vim.fn.filereadable(servidor) == 0 then
+      vim.notify("js-debug-adapter não encontrado — debug de JavaScript desativado (:MasonInstall js-debug-adapter)", vim.log.levels.WARN)
+      return
+    end
+
+    dap.adapters["pwa-node"] = {
+      type = "server",
+      host = "127.0.0.1",
+      port = "${port}",
+      executable = {
+        command = "node",
+        args = { servidor, "${port}" },
+      },
+    }
+
+    dap.configurations.javascript = {
+      {
+        type = "pwa-node",
+        request = "launch",
+        name = "Debug do arquivo atual (node)",
+        program = "${file}",
+        cwd = "${workspaceFolder}",
+      },
+    }
+  end, "debug de JavaScript (F5/breakpoints em arquivos .js)")
+end
 
 return M

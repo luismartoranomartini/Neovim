@@ -11,7 +11,11 @@
 -- plugins/format.lua, parser em plugins/treesitter.lua.
 -- Ferramentas: JDK 21 e maven (pacman), jdtls e google-java-format
 -- (Mason: :MasonInstall jdtls google-java-format).
--- Debug de Java (java-debug-adapter via jdtls) ficou de fora por ora.
+-- Debug (29/11/2026): java-debug-adapter, que roda DENTRO do jdtls como
+-- bundle (init_options.bundles em plugins/lsp.lua). Instalar:
+--   :MasonInstall java-debug-adapter
+-- Sem o jar, o jdtls sobe normal e só o debug fica indisponível.
+--   M.setup_debug() → chamado por plugins/debug.lua
 -- =========================================================
 
 local M = {}
@@ -117,5 +121,93 @@ vim.api.nvim_create_autocmd({ "BufNewFile", "BufReadPost" }, {
     vim.api.nvim_win_set_cursor(0, { 4, 8 })
   end,
 })
+
+-- =========================================================
+-- Debug (29/11/2026): o adaptador "java" pede ao jdtls o comando
+-- vscode.java.startDebugSession, que devolve a porta de um servidor
+-- DAP (mesmo mecanismo do nvim-jdtls, sem precisar do plugin). A
+-- configuração é de ATTACH: o programa roda com o JDWP aberto na
+-- porta 5005 e o nvim-dap se conecta a ele.
+--   <leader>kd : compila o arquivo atual com javac -g, roda a JVM
+--                suspensa esperando o debugger e conecta sozinho.
+--   F5 (manual): se você já subiu a JVM com
+--                java -agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=127.0.0.1:5005 ...
+-- Limitação: o atalho assume classe SEM "package" (exercícios de um
+-- arquivo só). Com package, suba a JVM você mesmo e use o F5.
+-- =========================================================
+local PORTA_JDWP = 5005
+
+function M.setup_debug()
+  local safe_require = require("martini.utils.safe_require")
+  safe_require("dap", function(dap)
+    dap.adapters.java = function(callback)
+      local cliente = vim.lsp.get_clients({ name = "jdtls" })[1]
+      if not cliente then
+        vim.notify("jdtls não está ativo: abra um arquivo .java antes de depurar", vim.log.levels.WARN)
+        return
+      end
+      local bufnr = next(cliente.attached_buffers) or vim.api.nvim_get_current_buf()
+      cliente:request("workspace/executeCommand", { command = "vscode.java.startDebugSession" }, function(err, porta)
+        if err or not porta then
+          vim.notify(
+            "jdtls não iniciou o debug (o java-debug-adapter está instalado? :MasonInstall java-debug-adapter)",
+            vim.log.levels.ERROR
+          )
+          return
+        end
+        callback({ type = "server", host = "127.0.0.1", port = porta })
+      end, bufnr)
+    end
+
+    dap.configurations.java = {
+      {
+        type = "java",
+        request = "attach",
+        name = "Anexar à JVM (porta " .. PORTA_JDWP .. ")",
+        hostName = "127.0.0.1",
+        port = PORTA_JDWP,
+      },
+    }
+  end, "debug de Java (F5/breakpoints em arquivos .java)")
+end
+
+vim.keymap.set("n", "<leader>kd", function()
+  if vim.bo.filetype ~= "java" then
+    return
+  end
+  local ok, dap = pcall(require, "dap")
+  if not ok then
+    vim.notify("nvim-dap não encontrado", vim.log.levels.WARN)
+    return
+  end
+  -- garante que o adaptador e a configuração estejam registrados
+  require("martini.plugins.debug").setup()
+
+  local arquivo = vim.fn.expand("%:p")
+  local classe = vim.fn.expand("%:t:r")
+  local saida = vim.fn.tempname()
+  vim.fn.mkdir(saida, "p")
+
+  local compilacao = vim.system({ "javac", "-g", "-d", saida, arquivo }, { text = true }):wait()
+  if compilacao.code ~= 0 then
+    vim.notify("javac falhou:\n" .. (compilacao.stderr or ""), vim.log.levels.ERROR)
+    return
+  end
+
+  vim.cmd("botright new | resize 12")
+  vim.fn.jobstart({
+    "java",
+    "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=127.0.0.1:" .. PORTA_JDWP,
+    "-cp",
+    saida,
+    classe,
+  }, { term = true })
+  vim.cmd("wincmd p")
+
+  -- dá tempo da JVM abrir a porta antes de conectar
+  vim.defer_fn(function()
+    dap.run(dap.configurations.java[1])
+  end, 1500)
+end, { desc = "Java: depurar arquivo atual (javac -g + attach)" })
 
 return M
