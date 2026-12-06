@@ -12,6 +12,21 @@ local ls = require("luasnip")
 local p = ls.parser.parse_snippet
 
 return {
+  -- ── Saída e formatação (fmt) ─────────────────────────────
+  -- fp (Println), ff (Printf), lp e lf (log) já vêm dos snippets do
+  -- vscode-go (via friendly-snippets). Aqui entra o resto da família fmt.
+  -- Mnemônico: f + s = Sprint*, f + e = stderr, f + sc = Scan*.
+  p({ trig = "fpr", dscr = 'fmt.Print("...")' }, [[fmt.Print("$1")]]),
+  p({ trig = "fsp", dscr = 'fmt.Sprint("...")' }, [[fmt.Sprint("$1")]]),
+  p({ trig = "fsl", dscr = 'fmt.Sprintln("...")' }, [[fmt.Sprintln("$1")]]),
+  p({ trig = "fsf", dscr = 'fmt.Sprintf("...", var)' }, [[fmt.Sprintf("$1", ${2:var})]]),
+  p({ trig = "fe", dscr = 'fmt.Errorf("...", var)' }, [[fmt.Errorf("$1", ${2:var})]]),
+  p({ trig = "fep", dscr = "fmt.Fprintln(os.Stderr, ...)" }, [[fmt.Fprintln(os.Stderr, "$1")]]),
+  p({ trig = "fef", dscr = "fmt.Fprintf(os.Stderr, ...)" }, [[fmt.Fprintf(os.Stderr, "$1", ${2:var})]]),
+  p({ trig = "fsc", dscr = "fmt.Scan(&var)" }, [[fmt.Scan(&$1)]]),
+  p({ trig = "fscl", dscr = "fmt.Scanln(&var)" }, [[fmt.Scanln(&$1)]]),
+  p({ trig = "fscf", dscr = 'fmt.Scanf("...", &var)' }, [[fmt.Scanf("$1", &${2:var})]]),
+
   -- ── Concorrência ─────────────────────────────────────────
   p(
     { trig = "gof", dscr = "go func() { ... }()" },

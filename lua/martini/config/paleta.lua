@@ -31,10 +31,12 @@ local function aplicar()
   for _, par in ipairs(grupos) do
     local cor, lista = par[1], par[2]
     for _, g in ipairs(lista) do
+      -- Palavras-chave (func, if, return, type...) em negrito e itálico; operadores (=, ==, :=) ficam normais.
+      local palavra_chave = (cor == c.kw) and not g:find("perator")
       vim.api.nvim_set_hl(0, g, {
         fg = cor,
-        italic = (cor == c.vr or cor == c.ty),
-        bold = (g == "@string.escape" or g == "PrintfVerb"),
+        italic = (cor == c.vr or cor == c.ty or palavra_chave),
+        bold = (g == "@string.escape" or g == "PrintfVerb" or palavra_chave),
       })
     end
   end
@@ -42,6 +44,11 @@ local function aplicar()
     vim.api.nvim_set_hl(0, g, { fg = c.st, italic = true })
   end
   vim.api.nvim_set_hl(0, "MartiniCampoEmbutido", { fg = c.emb, italic = true })
+  -- Cursor: bloco branco com letra preta, para destacar sobre o fundo transparente (wallpaper).
+  -- O omtheme define #c0c0da sobre #141418, que some no wallpaper escuro.
+  for _, g in ipairs({ "Cursor", "lCursor", "CursorIM" }) do
+    vim.api.nvim_set_hl(0, g, { fg = "#000000", bg = "#ffffff", bold = true })
+  end
   vim.api.nvim_set_hl(0, "@lsp.type.string", {})
   vim.api.nvim_set_hl(0, "@lsp.type.variable", {})
   vim.api.nvim_set_hl(0, "@lsp.type.parameter", {})
