@@ -4,7 +4,7 @@
 -- Para desfazer: apague a linha require("martini.config.paleta") no topo de colors.lua
 local c = {
   kw = "#769dca", -- keywords (type, struct, func...): azul (uno-3 clareado)
-  fn = "#88b4e7", -- funções: azul claro (uno-2)
+  fn = "#FAF884", -- funções (nome e chamada): amarelo claro, escolhido por você em 10/12/2026; antes ciano #56c8e6 e, antes, azul #88b4e7 (parecido demais com as keywords #769dca)
   ty = "#32ae85", -- tipos: verde-menta escuro (duo-2)
   vd = "#34febb", -- números e constantes: verde-menta (duo-1)
   st = "#34febb", -- strings: verde-menta claro (duo-1), em itálico

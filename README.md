@@ -123,7 +123,6 @@ Um `require` esquecido nessa lista já aconteceu mais de uma vez (o `setup()` do
 | neotest, neotest-golang | rodar testes Go com resultado por caso de tabela |
 | gopher.nvim | `if err != nil`, tags de struct, comentário de doc |
 | code_runner.nvim | executa o arquivo atual |
-| multicursor.nvim | múltiplos cursores |
 | flash.nvim | salto por labels |
 | fzf-lua | busca fuzzy de arquivo/texto, com preview |
 | oil.nvim, oil-git-status.nvim | explorador de arquivos como buffer, com status do git |
@@ -189,7 +188,7 @@ Fora da gramática, por convenção do ecossistema: `gd`/`K`/`[d`/`]d` (LSP), `]
 
 **Debug:** `F5`/`F10`/`F11`/`F12` ou `<leader>d{b,x,c,o,i,k,r,t,u}` (breakpoint, limpar, continue, step over/into/out, REPL, terminar, UI)
 
-**Multicursor:** `Ctrl+↑`/`Ctrl+↓` (ou `Ctrl+k`/`Ctrl+j`) cursor acima/abaixo · `<leader>mn`/`mp` próxima/anterior ocorrência · `<leader>ma` todas · `<leader>mx` remover · `<leader>mq` ligar/desligar
+**Multicursor (nativo do Neovim 0.13):** `Q` liga/desliga um cursor extra na posição atual · `Ctrl+LeftMouse` adiciona com o mouse · seleção visual + `Q` põe um cursor por linha · `Ctrl+L` limpa os cursores · `gQ` restaura · `zq*gvc` troca todas as ocorrências da palavra sob o cursor (veja `:help multicursor`)
 
 **Terminal:** `<leader>t` horizontal · `<leader>ts` vertical · `Ctrl+t` alterna · no modo terminal: `Esc` sai do modo, `Ctrl+w` navega splits, `Ctrl+q` fecha
 

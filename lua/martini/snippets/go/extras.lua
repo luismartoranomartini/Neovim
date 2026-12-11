@@ -129,6 +129,14 @@ defer func() {
   ),
 
   p(
+    { trig = "funci", dscr = "func anônima chamada na hora: func(args) { ... }(args)" },
+    [[
+func(${1}) {
+	$0
+}(${2})]]
+  ),
+
+  p(
     { trig = "rec", dscr = "defer + recover de panic" },
     [[
 defer func() {

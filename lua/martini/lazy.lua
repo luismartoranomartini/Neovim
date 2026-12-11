@@ -215,11 +215,27 @@ local plugins = {
   -- Não dá pra usar keys = {...}: são ~20 atalhos + camada de keymap
   -- dinâmica (addKeymapLayer). O config roda plugins/multicursor.lua,
   -- que mantém o setup() e os atalhos como estavam.
+  -- TROCA (09/12/2026): multicursor.nvim -> vim-visual-multi, porque o
+  -- multicursor.nvim só repete a inserção nos outros cursores ao sair do
+  -- modo insert (não é em tempo real). O vim-visual-multi atualiza todos
+  -- os cursores enquanto você digita. Custo: snippets (LuaSnip) não
+  -- funcionam dentro do modo insert com vários cursores.
+  -- Backup da config antiga: plugins/multicursor.lua.bak (para voltar,
+  -- recoloque o spec "jake-stewart/multicursor.nvim", branch "1.0").
+  -- As variáveis g:VM_* precisam existir ANTES do plugin carregar,
+  -- por isso ficam em init (roda no boot), não em config.
   {
-    "jake-stewart/multicursor.nvim",
-    cond = function() return vim.fn.has("nvim-0.13") == 0 end, -- 0.13+ tem multicursor nativo (Q)
-    branch = "1.0",
+    "mg979/vim-visual-multi",
+    -- DESATIVADO (10/12/2026): o Neovim 0.13 tem multicursor nativo (Q,
+    -- Ctrl-L, gQ, zq*gvc; ver :help multicursor). Para voltar ao
+    -- vim-visual-multi no 0.12, troque a linha abaixo por:
+    --   cond = function() return vim.fn.has("nvim-0.13") == 0 end,
+    enabled = false,
+    branch = "master",
     event = "VeryLazy",
+    init = function()
+      vim.g.VM_maps = { ["Select All"] = "<leader>ma" }
+    end,
     config = function()
       require("martini.plugins.multicursor")
     end,
