@@ -9,6 +9,7 @@
 --   d → debug             r → run (code_runner)
 --   h → HTTP (kulala)     t → terminal
 --   v → Git (Neogit)
+--   o → overlay (janela flutuante, utils/floating.lua)
 -- Sem maiúsculas nos atalhos <leader> (ergonômico — fácil de errar
 -- sob pressão). gd/K/[d/]d (LSP) ficam FORA dessa gramática de
 -- propósito — convenção universal do ecossistema Neovim.
@@ -91,6 +92,28 @@ vim.keymap.set("t", "<Esc>", "<C-\\><C-n>", { desc = "Sair do modo terminal" })
 vim.keymap.set("t", "<C-w>", "<C-\\><C-n><C-w>", { desc = "Navegar splits de dentro do terminal" })
 vim.keymap.set("t", "<C-q>", "<C-\\><C-n><C-w>q", { desc = "Fechar terminal" })
 vim.keymap.set("t", "<C-t>", "<C-\\><C-n><C-w>q", { desc = "Fechar terminal com Ctrl+t" })
+
+-- ── Janela flutuante (utils/floating.lua) ────────────────
+-- <leader>of abre uma janela flutuante vazia, centralizada, com 80% da tela.
+-- :Float aceita largura e altura opcionais: ":Float", ":Float 100 30"
+-- (colunas e linhas) ou ":Float 0.5 0.5" (fração da tela).
+vim.keymap.set("n", "<leader>of", function()
+  require("martini.utils.floating").open()
+end, { desc = "Overlay: janela flutuante" })
+vim.api.nvim_create_user_command("Float", function(opts)
+  local largura, altura = tonumber(opts.fargs[1]), tonumber(opts.fargs[2])
+  require("martini.utils.floating").open({ width = largura, height = altura })
+end, { nargs = "*", desc = "Janela flutuante: :Float [largura altura]" })
+
+-- Terminal flutuante: <leader>ot ou :FloatTerm [largura altura]. Dentro dele, <Esc>
+-- sai do modo terminal (mapeado acima) e "q" fecha a janela (no modo normal).
+vim.keymap.set("n", "<leader>ot", function()
+  require("martini.utils.floating").open({ terminal = true })
+end, { desc = "Overlay: terminal flutuante" })
+vim.api.nvim_create_user_command("FloatTerm", function(opts)
+  local largura, altura = tonumber(opts.fargs[1]), tonumber(opts.fargs[2])
+  require("martini.utils.floating").open({ terminal = true, width = largura, height = altura })
+end, { nargs = "*", desc = "Terminal flutuante: :FloatTerm [largura altura]" })
 
 -- ── Debug (nvim-dap / dap-ui) ─────────────────────────────
 -- Carregado sob demanda: martini.plugins.debug.setup() só roda
