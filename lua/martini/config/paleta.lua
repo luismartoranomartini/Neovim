@@ -7,11 +7,11 @@ local c = {
   fn = "#FAF884", -- funções (nome e chamada): amarelo claro, escolhido por você em 10/12/2026; antes ciano #56c8e6 e, antes, azul #88b4e7 (parecido demais com as keywords #769dca)
   ty = "#32ae85", -- tipos: verde-menta escuro (duo-2)
   vd = "#34febb", -- números e constantes: verde-menta (duo-1)
-  st = "#34febb", -- strings: verde-menta claro (duo-1), em itálico
+  st = "#ffffff", -- strings (texto entre aspas): branco, em itálico (13/12/2026; antes verde-menta #34febb)
   cm = "#7088a3", -- comentários: cinza-azulado (uno-4 clareado)
   vr = "#d6e9ff", -- variáveis: azul quase branco (uno-1), em itálico
-  es = "#b8c4d0", -- escapes (\n, \t): cinza-prata, em negrito
-  ev = "#74d3e0", -- verbos do printf (%d, %s, %v): ciano suave, em negrito
+  es = "#ffa657", -- escapes (\n, \t): laranja, em negrito (13/12/2026; antes cinza-prata #b8c4d0, parecido demais com o branco das strings)
+  ev = "#34febb", -- verbos do printf (%d, %s, %v): verde-menta, em negrito (13/12/2026; antes ciano #74d3e0)
   emb = "#769dca", -- campo embutido de struct (Casa dentro de Dono), em itálico
 }
 

@@ -80,7 +80,7 @@ lua/martini/
 │   ├── treesitter.lua, textobjects.lua, mini-ai.lua
 │   ├── completion.lua, lsp.lua, mason.lua, format.lua
 │   ├── debug.lua, runner.lua, http.lua
-│   ├── editing.lua, tabout.lua, multicursor.lua, flash.lua
+│   ├── editing.lua, tabout.lua, flash.lua
 │   ├── finder.lua, oil.lua, dashboard.lua
 │   ├── gitsigns.lua, lualine.lua, tiny-cmdline.lua, tiny-inline-diagnostic.lua
 │   ├── smart-splits.lua, live-server.lua
@@ -156,13 +156,14 @@ O `gopls` está com `completionBudget = "500ms"` (padrão 100ms): em disco lento
 
 | Domínio | Assunto | Domínio | Assunto |
 |---|---|---|---|
-| `b` | buffers | `m` | multicursor |
+| `b` | buffers | `o` | overlay (janela flutuante) |
 | `f` | find / arquivos / LSP | `d` | debug |
 | `g` | Go | `r` | run |
 | `j` | JavaScript | `u` | testes (neotest) |
 | `l` | live-server | `v` | git (Neogit) |
 | `t` | terminal | `e` | explorador (oil) |
 | `c` | cor (`<leader>cc`) | `h` | HTTP (desativado) |
+| `z` | harpoon (arquivos marcados) | | |
 
 Fora da gramática, por convenção do ecossistema: `gd`/`K`/`[d`/`]d` (LSP), `]b`/`[b` (buffers), `]f`/`[f`/`]c`/`[c` (textobjects), `gf`, `s`/`S` (flash).
 

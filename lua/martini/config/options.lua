@@ -27,6 +27,7 @@ vim.opt.shiftwidth = 4
 vim.opt.expandtab = true
 vim.opt.cursorline = true
 vim.opt.signcolumn = "yes"
+vim.opt.scrolloff = 3 -- mantém 3 linhas de margem acima e abaixo do cursor (a tela rola antes de ele chegar no topo/rodapé)
 vim.opt.fillchars = { vert = "│" }
 vim.opt.colorcolumn = "120"
 vim.opt.wrap = true

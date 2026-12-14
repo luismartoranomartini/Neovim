@@ -146,6 +146,12 @@
 -- manual (config/options.lua) por branch/diagnostics/filetype prontos.
 -- Ver plugins/lualine.lua.
 -- =========================================================
+-- LEADER (14/12/2026): precisa existir ANTES do lazy.setup(). Este arquivo
+-- é carregado antes de config/options.lua, e o lazy.nvim expande "<leader>"
+-- das teclas (keys = {...}) no momento do registro. Sem isso, as teclas
+-- ficavam em "\" + letra (ex.: harpoon em \zz) em vez de Espaço + letra.
+vim.g.mapleader = " "
+
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 local primeiro_boot_lazy = vim.fn.isdirectory(lazypath) == 0
 if primeiro_boot_lazy then
@@ -210,35 +216,39 @@ local plugins = {
     end,
   },
   --   { "mistweaverco/kulala.nvim", lazy = false },
-  -- LAZY LOADING (01/10/2026), 6º plugin: multicursor carrega no evento
-  -- VeryLazy (logo depois da UI abrir, fora do caminho crítico do boot).
-  -- Não dá pra usar keys = {...}: são ~20 atalhos + camada de keymap
-  -- dinâmica (addKeymapLayer). O config roda plugins/multicursor.lua,
-  -- que mantém o setup() e os atalhos como estavam.
-  -- TROCA (09/12/2026): multicursor.nvim -> vim-visual-multi, porque o
-  -- multicursor.nvim só repete a inserção nos outros cursores ao sair do
-  -- modo insert (não é em tempo real). O vim-visual-multi atualiza todos
-  -- os cursores enquanto você digita. Custo: snippets (LuaSnip) não
-  -- funcionam dentro do modo insert com vários cursores.
-  -- Backup da config antiga: plugins/multicursor.lua.bak (para voltar,
-  -- recoloque o spec "jake-stewart/multicursor.nvim", branch "1.0").
-  -- As variáveis g:VM_* precisam existir ANTES do plugin carregar,
-  -- por isso ficam em init (roda no boot), não em config.
+  -- MULTICURSOR (14/12/2026): removido. O Neovim 0.13 tem multicursor nativo
+  -- (Q, Ctrl-L, gQ, zq*gvc; ver :help multicursor). O vim-visual-multi e
+  -- o multicursor.nvim saíram da config; backups em lazy.lua.bak-vm e
+  -- plugins/multicursor.lua.bak.
+  -- Harpoon (14/12/2026): lista curta de arquivos marcados por projeto, para
+  -- alternar entre eles sem abrir buscador. Branch harpoon2 (a atual; a
+  -- harpoon 1 está congelada). Carrega só ao usar uma das teclas <leader>z.
+  -- Domínio "z" na gramática (14/12/2026; antes "a", que entrava em modo de
+  -- inserção): zz marca, zm abre o menu, z1..z4 pulam, zn/zp próximo/anterior.
   {
-    "mg979/vim-visual-multi",
-    -- DESATIVADO (10/12/2026): o Neovim 0.13 tem multicursor nativo (Q,
-    -- Ctrl-L, gQ, zq*gvc; ver :help multicursor). Para voltar ao
-    -- vim-visual-multi no 0.12, troque a linha abaixo por:
-    --   cond = function() return vim.fn.has("nvim-0.13") == 0 end,
-    enabled = false,
-    branch = "master",
-    event = "VeryLazy",
-    init = function()
-      vim.g.VM_maps = { ["Select All"] = "<leader>ma" }
-    end,
+    "ThePrimeagen/harpoon",
+    branch = "harpoon2",
+    dependencies = { "nvim-lua/plenary.nvim" },
     config = function()
-      require("martini.plugins.multicursor")
+      require("harpoon"):setup()
     end,
+    keys = {
+      { "<leader>zz", function() require("harpoon"):list():add() end, desc = "Harpoon: marcar arquivo" },
+      {
+        "<leader>zm",
+        function()
+          local harpoon = require("harpoon")
+          harpoon.ui:toggle_quick_menu(harpoon:list())
+        end,
+        desc = "Harpoon: menu",
+      },
+      { "<leader>z1", function() require("harpoon"):list():select(1) end, desc = "Harpoon: arquivo 1" },
+      { "<leader>z2", function() require("harpoon"):list():select(2) end, desc = "Harpoon: arquivo 2" },
+      { "<leader>z3", function() require("harpoon"):list():select(3) end, desc = "Harpoon: arquivo 3" },
+      { "<leader>z4", function() require("harpoon"):list():select(4) end, desc = "Harpoon: arquivo 4" },
+      { "<leader>zn", function() require("harpoon"):list():next() end, desc = "Harpoon: próximo" },
+      { "<leader>zp", function() require("harpoon"):list():prev() end, desc = "Harpoon: anterior" },
+    },
   },
   -- Busca fuzzy (13/10/2026): telescope.nvim NO LUGAR de fzf-lua —
   -- ver plugins/finder.lua. version = "*" fixa a última tag estável

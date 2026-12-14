@@ -5,11 +5,12 @@
 -- 1ª letra depois do <leader> = DOMÍNIO (o quê)
 -- 2ª letra = VERBO (a ação dentro do domínio)
 --   b → buffers          f → find/arquivos (LSP + gf/fn)
---   m → multicursor       g → Go
+--   g → Go
 --   d → debug             r → run (code_runner)
 --   h → HTTP (kulala)     t → terminal
 --   v → Git (Neogit)
 --   o → overlay (janela flutuante, utils/floating.lua)
+--   z → harpoon (arquivos marcados, lazy.lua)
 -- Sem maiúsculas nos atalhos <leader> (ergonômico — fácil de errar
 -- sob pressão). gd/K/[d/]d (LSP) ficam FORA dessa gramática de
 -- propósito — convenção universal do ecossistema Neovim.
