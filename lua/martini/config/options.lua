@@ -32,7 +32,7 @@ vim.opt.fillchars = { vert = "│" }
 vim.opt.colorcolumn = "120"
 vim.opt.wrap = true
 vim.opt.linebreak = true
-vim.opt.textwidth = 100
+vim.opt.textwidth = 120
 vim.opt.termguicolors = true
 vim.opt.swapfile = false
 vim.opt.backup = false
