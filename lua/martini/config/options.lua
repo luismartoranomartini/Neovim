@@ -48,9 +48,11 @@ vim.opt.cmdheight = 0
 -- filetype sem precisar montar a string 'statusline' a mao. O aviso de
 -- "arquivo nao salvo" (antes vim.o.statusline aqui) foi reimplementado
 -- la como componente customizado, mesma cor (DiagnosticWarn).
--- Cursor em formato de barra vertical (em vez do bloco padrão) apenas
--- dentro do modo Terminal ("t"). Não altera o cursor nos outros modos.
-vim.opt.guicursor:append("t:ver25")
+-- Cursor: mesmos formatos do padrão do Neovim (bloco no normal/visual, barra no
+-- insert, sublinhado no replace), mas agora com o grupo "Cursor" em cada modo.
+-- Sem esse "-Cursor" o Neovim não manda a cor ao terminal, e o Ghostty desenha o
+-- cursor com a cor dele (a cor de paleta.lua era ignorada). Modo Terminal ("t"): barra.
+vim.opt.guicursor = "n-v-c-sm:block-Cursor,i-ci-ve:ver25-Cursor,r-cr-o:hor20-Cursor,t:ver25"
 -- Fold baseado em Treesitter — recolher/expandir funções e blocos com
 -- za (alterna) / zc (fecha) / zo (abre) / zR (abre tudo) / zM (fecha tudo).
 -- Funciona pra qualquer linguagem com parser Treesitter instalado (Go,

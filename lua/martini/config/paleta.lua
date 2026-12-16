@@ -44,10 +44,10 @@ local function aplicar()
     vim.api.nvim_set_hl(0, g, { fg = c.st, italic = true })
   end
   vim.api.nvim_set_hl(0, "MartiniCampoEmbutido", { fg = c.emb, italic = true })
-  -- Cursor: bloco branco com letra preta, para destacar sobre o fundo transparente (wallpaper).
+  -- Cursor: bloco ciano (#00e5ff) com letra preta, para destacar sobre o fundo transparente (wallpaper) e do texto claro.
   -- O omtheme define #c0c0da sobre #141418, que some no wallpaper escuro.
   for _, g in ipairs({ "Cursor", "lCursor", "CursorIM" }) do
-    vim.api.nvim_set_hl(0, g, { fg = "#000000", bg = "#ffffff", bold = true })
+    vim.api.nvim_set_hl(0, g, { fg = "#000000", bg = "#00e5ff", bold = true })
   end
   vim.api.nvim_set_hl(0, "@lsp.type.string", {})
   vim.api.nvim_set_hl(0, "@lsp.type.variable", {})
