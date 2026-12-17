@@ -17,10 +17,80 @@ local c = {
 
 -- Lista de pares {cor, grupos}: cores repetidas (ty, vd e st) não podem ser chaves de tabela.
 local grupos = {
-  { c.kw, { "Keyword", "Statement", "Conditional", "Repeat", "Exception", "Operator", "PreProc", "@keyword", "@keyword.function", "@keyword.return", "@keyword.conditional", "@keyword.repeat", "@keyword.import", "@keyword.operator", "@keyword.type", "@keyword.modifier", "@keyword.exception", "@operator" } },
-  { c.fn, { "Function", "@function", "@function.call", "@function.method", "@function.method.call", "@function.builtin", "@lsp.type.function", "@lsp.type.method" } },
-  { c.ty, { "Type", "@type", "@type.builtin", "@type.definition", "@constructor", "@lsp.type.type", "@lsp.type.class", "@lsp.type.struct", "@lsp.type.enum", "@lsp.type.interface", "@lsp.typemod.type.defaultLibrary", "@lsp.typemod.typeAlias.defaultLibrary", "TypeInt", "TypeString", "TypeBool", "TypeFloat", "TypeError", "TypeByteRune" } },
-  { c.vd, { "Number", "Float", "Boolean", "Constant", "Character", "@number", "@number.float", "@boolean", "@constant", "@constant.builtin" } },
+  {
+    c.kw,
+    {
+      "Keyword",
+      "Statement",
+      "Conditional",
+      "Repeat",
+      "Exception",
+      "Operator",
+      "PreProc",
+      "@keyword",
+      "@keyword.function",
+      "@keyword.return",
+      "@keyword.conditional",
+      "@keyword.repeat",
+      "@keyword.import",
+      "@keyword.operator",
+      "@keyword.type",
+      "@keyword.modifier",
+      "@keyword.exception",
+      "@operator",
+    },
+  },
+  {
+    c.fn,
+    {
+      "Function",
+      "@function",
+      "@function.call",
+      "@function.method",
+      "@function.method.call",
+      "@function.builtin",
+      "@lsp.type.function",
+      "@lsp.type.method",
+    },
+  },
+  {
+    c.ty,
+    {
+      "Type",
+      "@type",
+      "@type.builtin",
+      "@type.definition",
+      "@constructor",
+      "@lsp.type.type",
+      "@lsp.type.class",
+      "@lsp.type.struct",
+      "@lsp.type.enum",
+      "@lsp.type.interface",
+      "@lsp.typemod.type.defaultLibrary",
+      "@lsp.typemod.typeAlias.defaultLibrary",
+      "TypeInt",
+      "TypeString",
+      "TypeBool",
+      "TypeFloat",
+      "TypeError",
+      "TypeByteRune",
+    },
+  },
+  {
+    c.vd,
+    {
+      "Number",
+      "Float",
+      "Boolean",
+      "Constant",
+      "Character",
+      "@number",
+      "@number.float",
+      "@boolean",
+      "@constant",
+      "@constant.builtin",
+    },
+  },
   { c.cm, { "Comment", "@comment" } },
   { c.vr, { "Identifier", "@variable", "@variable.parameter", "@variable.member", "@property" } },
   { c.es, { "@string.escape", "Special" } },
@@ -44,10 +114,10 @@ local function aplicar()
     vim.api.nvim_set_hl(0, g, { fg = c.st, italic = true })
   end
   vim.api.nvim_set_hl(0, "MartiniCampoEmbutido", { fg = c.emb, italic = true })
-  -- Cursor: bloco ciano (#00e5ff) com letra preta, para destacar sobre o fundo transparente (wallpaper) e do texto claro.
+  -- Cursor: bloco laranja (#ff8c1a) com letra preta, para destacar sobre o fundo transparente (wallpaper) e do texto claro.
   -- O omtheme define #c0c0da sobre #141418, que some no wallpaper escuro.
   for _, g in ipairs({ "Cursor", "lCursor", "CursorIM" }) do
-    vim.api.nvim_set_hl(0, g, { fg = "#000000", bg = "#00e5ff", bold = true })
+    vim.api.nvim_set_hl(0, g, { fg = "#15161e", bg = "#c0caf5", bold = true })
   end
   vim.api.nvim_set_hl(0, "@lsp.type.string", {})
   vim.api.nvim_set_hl(0, "@lsp.type.variable", {})
@@ -57,7 +127,12 @@ aplicar()
 
 local g = vim.api.nvim_create_augroup("martini_paleta", { clear = true })
 vim.api.nvim_create_autocmd({ "ColorScheme", "VimEnter" }, { group = g, callback = aplicar })
-vim.api.nvim_create_autocmd("LspAttach", { group = g, callback = function() vim.defer_fn(aplicar, 400) end })
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = g,
+  callback = function()
+    vim.defer_fn(aplicar, 400)
+  end,
+})
 
 -- Campo embutido de struct em Go (ex.: `Casa` dentro de `type Dono struct`). Ele é um tipo usado
 -- como campo, e o gopls o marca como os campos comuns. Aqui, cada token semântico que cai sobre
